@@ -1,4 +1,4 @@
-import sys, subprocess, os
+import sys, subprocess
 from PySide6 import QtCore
 from PySide6.QtWidgets import QApplication, QMainWindow, QFileDialog
 from PySide6.QtWidgets import QMessageBox
@@ -13,6 +13,7 @@ class MainWindow(QMainWindow):
     load_apps_list = QtCore.Signal()
     install_bridge = QtCore.Signal()
     absolute_solver = QtCore.Signal()
+    apk_list = QtCore.Signal(list)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -24,16 +25,22 @@ class MainWindow(QMainWindow):
         self.worker = BinaryWorker()
         self.worker.moveToThread(self.worker_thread)
         self.worker_thread.start()
+
+        # Сигналы из воркера
         self.worker.device_status_changed.connect(self.device_status_changed_gui)
         self.worker.apps_list_loaded.connect(self.load_apps_list_gui)
         self.worker.ram_text_updated.connect(self.ram_button_text_gui)
         self.worker.bridge_check.connect(self.bridge_check_gui)
         self.worker.bridge_install.connect(self.bridge_install_gui)
+        self.worker.apk_install_lists.connect(self.install_apk_page_gui)
+        self.worker.end_apk_install.connect(self.end_install_apk_gui)
 
+        # Сигналы в воркер
         self.check_bridge.connect(self.worker.check_bridge)
         self.load_apps_list.connect(self.worker.load_apps_list)
         self.install_bridge.connect(self.worker.install_bridge)
         self.absolute_solver.connect(self.worker.absolute_solver)
+        self.apk_list.connect(self.worker.install_apk)
 
         self.apps_model = AppsModel()
         self.ui.apps_list.setModel(self.apps_model)
@@ -62,11 +69,13 @@ class MainWindow(QMainWindow):
 
         # Кнопки
         self.ui.ram_button.clicked.connect(self.ram_window_gui)
-        self.ui.install_apk_button.clicked.connect(self.install_apk)
+        self.ui.install_apk_button.clicked.connect(self.start_install_apk_gui)
         self.ui.delete_apps_button.clicked.connect(self.delete_apps_gui)
         self.ui.off_apps_button.clicked.connect(self.off_apps_gui)
         self.ui.on_apps_button.clicked.connect(self.on_apps_gui)
         self.ui.mirror_screen_button.clicked.connect(self.mirror_screen)
+
+        self.ui.back_to_apps_list_button.clicked.connect(self.back_to_apps_list_button)
 
         # Объединение всех кнопок в один список для удобства
         self.all_buttons = [
@@ -75,7 +84,12 @@ class MainWindow(QMainWindow):
             self.ui.delete_apps_button,
             self.ui.off_apps_button,
             self.ui.on_apps_button,
-            self.ui.mirror_screen_button
+            self.ui.mirror_screen_button,
+            self.ui.all_apps,
+            self.ui.system_apps,
+            self.ui.user_apps,
+            self.ui.off_apps,
+            self.ui.search_line
         ]
 
         # Кнопки изначально выключены
@@ -146,33 +160,35 @@ class MainWindow(QMainWindow):
     def on_apps_gui(self):
         pass
 
-    def install_apk(self):
+    def start_install_apk_gui(self):
         apk_list = QFileDialog.getOpenFileNames(self,
-        "Выбор APK", "", ".apk (*.apk)")[0]
-        installed_list = []
-        error_list = []
+        "Выбор приложений", "", ".apk (*.apk)"
+        )[0]
         if apk_list:
-            for apk_path in apk_list:
-                result = subprocess.run(
-                    ["adb", "install", apk_path], 
-                    capture_output=True, text=True
-                )
+            self.ui.installed_apk.clear()
+            self.ui.install_failed_apk.clear()
+            self.ui.stackedWidget.setCurrentWidget(self.ui.page_install_apk)
+            self.ui.back_to_apps_list_button.setVisible(False)
+            self.ui.install_apk_progressbar.setVisible(True)
+            self.ui.install_apk_progressbar.setMaximum(len(apk_list))
+            for button in self.all_buttons: 
+                button.setVisible(False)
+            self.apk_list.emit(apk_list)
 
-                file_apk_name = os.path.basename(apk_path)
-                if "Success" in result.stdout:
-                    installed_list.append(file_apk_name)
-                else:
-                    error_list.append(f"{file_apk_name}: {result.stderr}")
-            if installed_list:
-                QMessageBox.information(self,
-                    "Установка APK",
-                    f"Приложения {', '.join(installed_list)} установлены"
-                )
-            if error_list:
-                QMessageBox.critical(self,
-                    "Установка APK",
-                    f"Ошибка установки приложений: {', '.join(error_list)}"
-                )
+    def install_apk_page_gui(self, installed: list, install_failed: list):
+        self.ui.installed_apk.setPlainText("\n".join(installed))
+        self.ui.install_failed_apk.setPlainText("\n".join(install_failed))
+        self.ui.install_apk_progressbar.setValue(len(installed) + len(install_failed))
+
+    def end_install_apk_gui(self):
+        self.ui.back_to_apps_list_button.setVisible(True)
+        self.ui.install_apk_progressbar.setVisible(False)
+
+    def back_to_apps_list_button(self):
+        self.ui.stackedWidget.setCurrentWidget(self.ui.page_apps_list)
+        for button in self.all_buttons: 
+            button.setVisible(True)
+        
     def mirror_screen(self):
         try:
             subprocess.Popen(["scrcpy"])

@@ -12,6 +12,8 @@ class BinaryWorker(QtCore.QObject):
     bridge_install = QtCore.Signal(bool)
     apps_list_loaded = QtCore.Signal(list)
     ram_text_updated = QtCore.Signal(str)
+    apk_install_lists = QtCore.Signal(list, list)
+    end_apk_install = QtCore.Signal()
 
     def __init__(self):
         super().__init__()
@@ -251,3 +253,21 @@ class BinaryWorker(QtCore.QObject):
             self.ram_text_updated.emit(self.button_text)
         else:
             pass
+
+    def install_apk(self, apk_list: list):
+        installed = []
+        install_failed = []
+        for apk_path in apk_list:
+            result = subprocess.run(
+                ["adb", "install", apk_path], 
+                capture_output=True, text=True
+            )
+            file_apk_name = Path(apk_path).name
+            if "Success" in result.stdout:
+                installed.append(file_apk_name)
+            else:
+                install_failed.append(f"{file_apk_name}: {result.stderr}")
+
+            self.apk_install_lists.emit(installed, install_failed)
+
+        self.end_apk_install.emit()
