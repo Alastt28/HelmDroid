@@ -92,6 +92,8 @@ class MainActivity : Activity() {
             }
             val totalTime = System.currentTimeMillis() - t0
             Log.d("HelmBridge", "Session:$sessionId. Processing time: $totalTime ms")
+            Runtime.getRuntime().exec(arrayOf("chmod", "755", baseDir.absolutePath)).waitFor()
+            Runtime.getRuntime().exec(arrayOf("chmod", "644", zipFile.absolutePath)).waitFor()
         } catch (e: Exception) {
             Log.e("HelmBridge", "Session:$sessionId. Error in main zip process", e)
         }

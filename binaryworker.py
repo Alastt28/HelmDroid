@@ -78,6 +78,7 @@ class BinaryWorker(QtCore.QObject):
         return disabled_apps_list
             
     def absolute_solver(self):
+        print("[BinaryWorker] HelmBridge is not working. Starting fallback")
         raw_apps_list = subprocess.run(
             ["adb", "shell", "pm", "list", "packages", "-f"],
             capture_output=True, text=True
@@ -132,7 +133,7 @@ class BinaryWorker(QtCore.QObject):
 
             def bridge_logs(logs_std): 
                 logs = subprocess.run(
-                    ["adb", "logcat", "-d", "-t", "500", "HelmBridge:D", "*:S"],
+                    ["adb", "logcat", "-d", "-t", "15000", "HelmBridge:D", "*:S"],
                     capture_output=True, text=True
                 )
                 for line in logs.stdout.splitlines():
@@ -140,6 +141,7 @@ class BinaryWorker(QtCore.QObject):
                         return line
                 return ""
 
+            print("[BinaryWorker] Starting HelmBridge")
             bridge_start = False
             for log in range(100):
                 start_line = bridge_logs(f"Session:{session_id}. Start working")
@@ -149,8 +151,10 @@ class BinaryWorker(QtCore.QObject):
                 time.sleep(0.1)
 
             if not bridge_start:
-                raise Exception("HelmBridge is not responding. Start fallback")
+                print("[BinaryWorker] HelmBridge is not responding")
+                raise Exception
 
+            print("[BinaryWorker] Waiting HelmBridge")
             bridge_stop = False
             for log in range(600):
                 stop_line = bridge_logs(f"Session:{session_id}. Stop working")
@@ -161,12 +165,18 @@ class BinaryWorker(QtCore.QObject):
                 time.sleep(0.1)
 
             if not bridge_stop:
-                raise Exception("HelmBridge is not responding. Start fallback")
+                print("[BinaryWorker] HelmBridge is not responding")
+                raise Exception
 
-            subprocess.run(
+            data_pull = subprocess.run(
                 ["adb", "pull", remote_zip, str(local_zip)], 
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True
+                capture_output=True, text=True
             )
+            print("[BinaryWorker] Downloading data.zip")
+            if data_pull.returncode != 0:
+                error = data_pull.stderr.strip() or data_pull.stdout.strip()
+                print(f"[BinaryWorker] Failed to load data.zip: {error}")
+                raise Exception
 
             with zipfile.ZipFile(local_zip, 'r') as zip_ref:
                 zip_ref.extractall(local_dir)
@@ -193,12 +203,15 @@ class BinaryWorker(QtCore.QObject):
                         "is_disabled": item["disabled"]
                     })
                 self.apps_list_loaded.emit(self.apps_data_bridge)
+                print("[BinaryWorker] No errors, loading apps list")
             else:
-                self.absolute_solver()
+                print("[BinaryWorker] Failed to load json")
+                raise Exception
 
         except Exception as e:      
             if local_zip.exists():
                 local_zip.unlink()
+            print(f"[BinaryWorker] Load apps list error: {e}")
             self.absolute_solver()
 
     def ram_button_text(self):
