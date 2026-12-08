@@ -185,6 +185,7 @@ class MainWindow(QMainWindow):
         self.ui.install_apk_progressbar.setVisible(False)
 
     def back_to_apps_list_button(self):
+        self.load_apps_list.emit()
         self.ui.stackedWidget.setCurrentWidget(self.ui.page_apps_list)
         for button in self.all_buttons: 
             button.setVisible(True)
