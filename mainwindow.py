@@ -165,6 +165,7 @@ class MainWindow(QMainWindow):
         "Выбор приложений", "", ".apk (*.apk)"
         )[0]
         if apk_list:
+            self.apps_model.set_apps([])
             self.ui.installed_apk.clear()
             self.ui.install_failed_apk.clear()
             self.ui.stackedWidget.setCurrentWidget(self.ui.page_install_apk)
