@@ -40,9 +40,6 @@ class AppsModel(QtCore.QAbstractListModel):
                 return QtGui.QIcon(icon_path)
             return QtGui.QIcon.fromTheme("application-x-executable")
 
-        elif role == QtCore.Qt.SizeHintRole:
-            return QtCore.QSize(0, 56)
-
         elif role == QtCore.Qt.CheckStateRole:
             return (
                 QtCore.Qt.Checked
