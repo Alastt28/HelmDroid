@@ -43,31 +43,25 @@ class MainWindow(QMainWindow):
         self.apk_list.connect(self.worker.install_apk)
 
         self.apps_model = AppsModel()
-        self.ui.apps_list.setModel(self.apps_model)
-
         self.proxy_model = AppsProxyModel(self)
         self.proxy_model.setSourceModel(self.apps_model)
         self.proxy_model.setFilterCaseSensitivity(QtCore.Qt.CaseInsensitive)
         self.ui.apps_list.setModel(self.proxy_model)
 
         self.ui.search_line.textChanged.connect(self.proxy_model.setFilterFixedString)
-
         self.ui.all_apps.clicked.connect(lambda: self.proxy_model.set_filter_mode("all"))
         self.ui.system_apps.clicked.connect(lambda: self.proxy_model.set_filter_mode("system"))
         self.ui.user_apps.clicked.connect(lambda: self.proxy_model.set_filter_mode("user"))
         self.ui.off_apps.clicked.connect(lambda: self.proxy_model.set_filter_mode("disabled"))
-
         self.ui.all_apps.setChecked(True)
-
-        #TODO Перенеси в appsmodel и по хорошему убери хардкод размера иконок, чё за бред?
-        self.ui.apps_list.setIconSize(QtCore.QSize(48, 48))
+        self.ui.apps_list.setIconSize(QtCore.QSize(48, 48)) # 48 - размер иконок из моста
 
         self.timer = QtCore.QTimer(self)
         self.timer.start(500)
         self.timer.timeout.connect(self.worker.ram_button_text)
         self.timer.timeout.connect(self.worker.check_device)
 
-        # Кнопки
+        # Кнопки первой страницы
         self.ui.ram_button.clicked.connect(self.ram_window_gui)
         self.ui.install_apk_button.clicked.connect(self.start_install_apk_gui)
         self.ui.delete_apps_button.clicked.connect(self.delete_apps_gui)
@@ -75,10 +69,11 @@ class MainWindow(QMainWindow):
         self.ui.on_apps_button.clicked.connect(self.on_apps_gui)
         self.ui.mirror_screen_button.clicked.connect(self.mirror_screen)
 
+        # Кнопки второй страницы
         self.ui.back_to_apps_list_button.clicked.connect(self.back_to_apps_list_button)
 
-        # Объединение всех кнопок в один список для удобства
-        self.all_buttons = [
+        # Объединение кнопок первой страницы интерфейса в один список для удобства
+        self.first_page_buttons = [
             self.ui.ram_button,
             self.ui.install_apk_button,
             self.ui.delete_apps_button,
@@ -93,7 +88,7 @@ class MainWindow(QMainWindow):
         ]
 
         # Кнопки изначально выключены
-        for button in self.all_buttons: 
+        for button in self.first_page_buttons: 
             button.setEnabled(False)
 
     def device_status_changed_gui(self, device_connect_status: bool):
@@ -102,7 +97,7 @@ class MainWindow(QMainWindow):
         else:
             self.apps_model.set_apps([])
             self.ui.ram_button.setText("")
-        for button in self.all_buttons:
+        for button in self.first_page_buttons:
             button.setEnabled(device_connect_status)
 
     def bridge_check_gui(self, installed: bool):
@@ -172,7 +167,7 @@ class MainWindow(QMainWindow):
             self.ui.back_to_apps_list_button.setVisible(False)
             self.ui.install_apk_progressbar.setVisible(True)
             self.ui.install_apk_progressbar.setMaximum(len(apk_list))
-            for button in self.all_buttons: 
+            for button in self.first_page_buttons: 
                 button.setVisible(False)
             self.apk_list.emit(apk_list)
 
@@ -188,7 +183,7 @@ class MainWindow(QMainWindow):
     def back_to_apps_list_button(self):
         self.load_apps_list.emit()
         self.ui.stackedWidget.setCurrentWidget(self.ui.page_apps_list)
-        for button in self.all_buttons: 
+        for button in self.first_page_buttons: 
             button.setVisible(True)
         
     def mirror_screen(self):
