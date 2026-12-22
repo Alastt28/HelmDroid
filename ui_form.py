@@ -38,9 +38,21 @@ class Ui_MainWindow(object):
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
         self.verticalLayout = QVBoxLayout()
         self.verticalLayout.setObjectName(u"verticalLayout")
+        self.stackedWidget = QStackedWidget(self.apps_tab)
+        self.stackedWidget.setObjectName(u"stackedWidget")
+        self.apps_page = QWidget()
+        self.apps_page.setObjectName(u"apps_page")
+        self.gridLayout = QGridLayout(self.apps_page)
+        self.gridLayout.setObjectName(u"gridLayout")
+        self.apps_list = QListView(self.apps_page)
+        self.apps_list.setObjectName(u"apps_list")
+        self.apps_list.setAlternatingRowColors(True)
+
+        self.gridLayout.addWidget(self.apps_list, 1, 0, 1, 1)
+
         self.horizontalLayout_2 = QHBoxLayout()
         self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
-        self.ram_button = QPushButton(self.apps_tab)
+        self.ram_button = QPushButton(self.apps_page)
         self.ram_button.setObjectName(u"ram_button")
         self.ram_button.setStyleSheet(u"")
 
@@ -50,27 +62,27 @@ class Ui_MainWindow(object):
 
         self.horizontalLayout_2.addItem(self.horizontalSpacer)
 
-        self.all_apps = QRadioButton(self.apps_tab)
+        self.all_apps = QRadioButton(self.apps_page)
         self.all_apps.setObjectName(u"all_apps")
 
         self.horizontalLayout_2.addWidget(self.all_apps)
 
-        self.system_apps = QRadioButton(self.apps_tab)
+        self.system_apps = QRadioButton(self.apps_page)
         self.system_apps.setObjectName(u"system_apps")
 
         self.horizontalLayout_2.addWidget(self.system_apps)
 
-        self.off_apps = QRadioButton(self.apps_tab)
+        self.off_apps = QRadioButton(self.apps_page)
         self.off_apps.setObjectName(u"off_apps")
 
         self.horizontalLayout_2.addWidget(self.off_apps)
 
-        self.user_apps = QRadioButton(self.apps_tab)
+        self.user_apps = QRadioButton(self.apps_page)
         self.user_apps.setObjectName(u"user_apps")
 
         self.horizontalLayout_2.addWidget(self.user_apps)
 
-        self.search_line = QLineEdit(self.apps_tab)
+        self.search_line = QLineEdit(self.apps_page)
         self.search_line.setObjectName(u"search_line")
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         sizePolicy.setHorizontalStretch(0)
@@ -84,34 +96,51 @@ class Ui_MainWindow(object):
         self.horizontalLayout_2.addWidget(self.search_line)
 
 
-        self.verticalLayout.addLayout(self.horizontalLayout_2)
+        self.gridLayout.addLayout(self.horizontalLayout_2, 0, 0, 1, 1)
 
-        self.stackedWidget = QStackedWidget(self.apps_tab)
-        self.stackedWidget.setObjectName(u"stackedWidget")
-        self.page_apps_list = QWidget()
-        self.page_apps_list.setObjectName(u"page_apps_list")
-        self.gridLayout = QGridLayout(self.page_apps_list)
-        self.gridLayout.setObjectName(u"gridLayout")
-        self.apps_list = QListView(self.page_apps_list)
-        self.apps_list.setObjectName(u"apps_list")
-        self.apps_list.setAlternatingRowColors(True)
+        self.horizontalLayout_3 = QHBoxLayout()
+        self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
+        self.install_apk_button = QPushButton(self.apps_page)
+        self.install_apk_button.setObjectName(u"install_apk_button")
 
-        self.gridLayout.addWidget(self.apps_list, 0, 0, 1, 1)
+        self.horizontalLayout_3.addWidget(self.install_apk_button)
 
-        self.stackedWidget.addWidget(self.page_apps_list)
-        self.page_install_apk = QWidget()
-        self.page_install_apk.setObjectName(u"page_install_apk")
-        self.verticalLayout_4 = QVBoxLayout(self.page_install_apk)
+        self.horizontalSpacer_2 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_3.addItem(self.horizontalSpacer_2)
+
+        self.delete_apps_button = QPushButton(self.apps_page)
+        self.delete_apps_button.setObjectName(u"delete_apps_button")
+
+        self.horizontalLayout_3.addWidget(self.delete_apps_button)
+
+        self.off_apps_button = QPushButton(self.apps_page)
+        self.off_apps_button.setObjectName(u"off_apps_button")
+
+        self.horizontalLayout_3.addWidget(self.off_apps_button)
+
+        self.on_apps_button = QPushButton(self.apps_page)
+        self.on_apps_button.setObjectName(u"on_apps_button")
+
+        self.horizontalLayout_3.addWidget(self.on_apps_button)
+
+
+        self.gridLayout.addLayout(self.horizontalLayout_3, 2, 0, 1, 1)
+
+        self.stackedWidget.addWidget(self.apps_page)
+        self.progress_page = QWidget()
+        self.progress_page.setObjectName(u"progress_page")
+        self.verticalLayout_4 = QVBoxLayout(self.progress_page)
         self.verticalLayout_4.setObjectName(u"verticalLayout_4")
         self.horizontalLayout_7 = QHBoxLayout()
         self.horizontalLayout_7.setObjectName(u"horizontalLayout_7")
-        self.installed_apk_title = QLabel(self.page_install_apk)
+        self.installed_apk_title = QLabel(self.progress_page)
         self.installed_apk_title.setObjectName(u"installed_apk_title")
         self.installed_apk_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.horizontalLayout_7.addWidget(self.installed_apk_title)
 
-        self.install_failed_apk_title = QLabel(self.page_install_apk)
+        self.install_failed_apk_title = QLabel(self.progress_page)
         self.install_failed_apk_title.setObjectName(u"install_failed_apk_title")
         self.install_failed_apk_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
@@ -122,13 +151,13 @@ class Ui_MainWindow(object):
 
         self.horizontalLayout_6 = QHBoxLayout()
         self.horizontalLayout_6.setObjectName(u"horizontalLayout_6")
-        self.installed_apk = QTextEdit(self.page_install_apk)
+        self.installed_apk = QTextEdit(self.progress_page)
         self.installed_apk.setObjectName(u"installed_apk")
         self.installed_apk.setReadOnly(True)
 
         self.horizontalLayout_6.addWidget(self.installed_apk)
 
-        self.install_failed_apk = QTextEdit(self.page_install_apk)
+        self.install_failed_apk = QTextEdit(self.progress_page)
         self.install_failed_apk.setObjectName(u"install_failed_apk")
         self.install_failed_apk.setReadOnly(True)
 
@@ -137,50 +166,21 @@ class Ui_MainWindow(object):
 
         self.verticalLayout_4.addLayout(self.horizontalLayout_6)
 
-        self.install_apk_progressbar = QProgressBar(self.page_install_apk)
+        self.install_apk_progressbar = QProgressBar(self.progress_page)
         self.install_apk_progressbar.setObjectName(u"install_apk_progressbar")
         self.install_apk_progressbar.setMaximum(0)
         self.install_apk_progressbar.setValue(0)
 
         self.verticalLayout_4.addWidget(self.install_apk_progressbar)
 
-        self.back_to_apps_list_button = QPushButton(self.page_install_apk)
-        self.back_to_apps_list_button.setObjectName(u"back_to_apps_list_button")
+        self.back_to_apps_page_button = QPushButton(self.progress_page)
+        self.back_to_apps_page_button.setObjectName(u"back_to_apps_page_button")
 
-        self.verticalLayout_4.addWidget(self.back_to_apps_list_button)
+        self.verticalLayout_4.addWidget(self.back_to_apps_page_button)
 
-        self.stackedWidget.addWidget(self.page_install_apk)
+        self.stackedWidget.addWidget(self.progress_page)
 
         self.verticalLayout.addWidget(self.stackedWidget)
-
-        self.horizontalLayout_3 = QHBoxLayout()
-        self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
-        self.install_apk_button = QPushButton(self.apps_tab)
-        self.install_apk_button.setObjectName(u"install_apk_button")
-
-        self.horizontalLayout_3.addWidget(self.install_apk_button)
-
-        self.horizontalSpacer_2 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.horizontalLayout_3.addItem(self.horizontalSpacer_2)
-
-        self.delete_apps_button = QPushButton(self.apps_tab)
-        self.delete_apps_button.setObjectName(u"delete_apps_button")
-
-        self.horizontalLayout_3.addWidget(self.delete_apps_button)
-
-        self.off_apps_button = QPushButton(self.apps_tab)
-        self.off_apps_button.setObjectName(u"off_apps_button")
-
-        self.horizontalLayout_3.addWidget(self.off_apps_button)
-
-        self.on_apps_button = QPushButton(self.apps_tab)
-        self.on_apps_button.setObjectName(u"on_apps_button")
-
-        self.horizontalLayout_3.addWidget(self.on_apps_button)
-
-
-        self.verticalLayout.addLayout(self.horizontalLayout_3)
 
 
         self.verticalLayout_2.addLayout(self.verticalLayout)
@@ -322,16 +322,16 @@ class Ui_MainWindow(object):
         self.off_apps.setText(QCoreApplication.translate("MainWindow", u"\u041e\u0442\u043a\u043b\u044e\u0447\u0435\u043d\u043d\u044b\u0435", None))
         self.user_apps.setText(QCoreApplication.translate("MainWindow", u"\u041f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u044c\u0441\u043a\u0438\u0435", None))
         self.search_line.setPlaceholderText(QCoreApplication.translate("MainWindow", u"\u041f\u043e\u0438\u0441\u043a...", None))
+        self.install_apk_button.setText(QCoreApplication.translate("MainWindow", u"\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0439", None))
+        self.delete_apps_button.setText(QCoreApplication.translate("MainWindow", u"\u0423\u0434\u0430\u043b\u0438\u0442\u044c", None))
+        self.off_apps_button.setText(QCoreApplication.translate("MainWindow", u"\u041e\u0442\u043a\u043b\u044e\u0447\u0438\u0442\u044c", None))
+        self.on_apps_button.setText(QCoreApplication.translate("MainWindow", u"\u0412\u043a\u043b\u044e\u0447\u0438\u0442\u044c", None))
         self.installed_apk_title.setText(QCoreApplication.translate("MainWindow", u"\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044b\u0435 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u044f", None))
         self.install_failed_apk_title.setText(QCoreApplication.translate("MainWindow", u"\u041e\u0448\u0438\u0431\u043a\u0438 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0438 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0439", None))
         self.installed_apk.setPlaceholderText("")
         self.install_failed_apk.setPlaceholderText("")
         self.install_apk_progressbar.setFormat(QCoreApplication.translate("MainWindow", u"\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430 APK: %v \u0438\u0437 %m...", None))
-        self.back_to_apps_list_button.setText(QCoreApplication.translate("MainWindow", u"OK", None))
-        self.install_apk_button.setText(QCoreApplication.translate("MainWindow", u"\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0439", None))
-        self.delete_apps_button.setText(QCoreApplication.translate("MainWindow", u"\u0423\u0434\u0430\u043b\u0438\u0442\u044c", None))
-        self.off_apps_button.setText(QCoreApplication.translate("MainWindow", u"\u041e\u0442\u043a\u043b\u044e\u0447\u0438\u0442\u044c", None))
-        self.on_apps_button.setText(QCoreApplication.translate("MainWindow", u"\u0412\u043a\u043b\u044e\u0447\u0438\u0442\u044c", None))
+        self.back_to_apps_page_button.setText(QCoreApplication.translate("MainWindow", u"OK", None))
         self.tabs.setTabText(self.tabs.indexOf(self.apps_tab), QCoreApplication.translate("MainWindow", u"\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u044f", None))
 #if QT_CONFIG(tooltip)
         self.power_off_button.setToolTip(QCoreApplication.translate("MainWindow", u"\u0412\u044b\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u0443\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432\u043e", None))

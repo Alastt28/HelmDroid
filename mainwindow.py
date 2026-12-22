@@ -61,7 +61,7 @@ class MainWindow(QMainWindow):
         self.timer.timeout.connect(self.worker.ram_button_text)
         self.timer.timeout.connect(self.worker.check_device)
 
-        # Кнопки первой страницы
+        # Кнопки страницы приложений
         self.ui.ram_button.clicked.connect(self.ram_window_gui)
         self.ui.install_apk_button.clicked.connect(self.start_install_apk_gui)
         self.ui.delete_apps_button.clicked.connect(self.delete_apps_gui)
@@ -69,11 +69,11 @@ class MainWindow(QMainWindow):
         self.ui.on_apps_button.clicked.connect(self.on_apps_gui)
         self.ui.mirror_screen_button.clicked.connect(self.mirror_screen)
 
-        # Кнопки второй страницы
-        self.ui.back_to_apps_list_button.clicked.connect(self.back_to_apps_list_button)
+        # Кнопки страницы прогресса
+        self.ui.back_to_apps_page_button.clicked.connect(self.back_to_apps_page)
 
-        # Объединение кнопок первой страницы интерфейса в один список для удобства
-        self.first_page_buttons = [
+        # Объединение кнопок страницы приложений в один список для удобства
+        self.page_apps_buttons = [
             self.ui.ram_button,
             self.ui.install_apk_button,
             self.ui.delete_apps_button,
@@ -88,7 +88,7 @@ class MainWindow(QMainWindow):
         ]
 
         # Кнопки изначально выключены
-        for button in self.first_page_buttons: 
+        for button in self.page_apps_buttons: 
             button.setEnabled(False)
 
     def device_status_changed_gui(self, device_connect_status: bool):
@@ -97,7 +97,7 @@ class MainWindow(QMainWindow):
         else:
             self.apps_model.set_apps([])
             self.ui.ram_button.setText("")
-        for button in self.first_page_buttons:
+        for button in self.page_apps_buttons:
             button.setEnabled(device_connect_status)
 
     def bridge_check_gui(self, installed: bool):
@@ -163,12 +163,10 @@ class MainWindow(QMainWindow):
             self.apps_model.set_apps([])
             self.ui.installed_apk.clear()
             self.ui.install_failed_apk.clear()
-            self.ui.stackedWidget.setCurrentWidget(self.ui.page_install_apk)
-            self.ui.back_to_apps_list_button.setVisible(False)
+            self.ui.stackedWidget.setCurrentWidget(self.ui.progress_page)
+            self.ui.back_to_apps_page_button.setVisible(False)
             self.ui.install_apk_progressbar.setVisible(True)
             self.ui.install_apk_progressbar.setMaximum(len(apk_list))
-            for button in self.first_page_buttons: 
-                button.setVisible(False)
             self.apk_list.emit(apk_list)
 
     def install_apk_page_gui(self, installed: list, install_failed: list):
@@ -177,14 +175,12 @@ class MainWindow(QMainWindow):
         self.ui.install_apk_progressbar.setValue(len(installed) + len(install_failed))
 
     def end_install_apk_gui(self):
-        self.ui.back_to_apps_list_button.setVisible(True)
+        self.ui.back_to_apps_page_button.setVisible(True)
         self.ui.install_apk_progressbar.setVisible(False)
 
-    def back_to_apps_list_button(self):
+    def back_to_apps_page(self):
         self.load_apps_list.emit()
-        self.ui.stackedWidget.setCurrentWidget(self.ui.page_apps_list)
-        for button in self.first_page_buttons: 
-            button.setVisible(True)
+        self.ui.stackedWidget.setCurrentWidget(self.ui.apps_page)
         
     def mirror_screen(self):
         try:
