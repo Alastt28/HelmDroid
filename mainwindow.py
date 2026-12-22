@@ -48,6 +48,8 @@ class MainWindow(QMainWindow):
         self.proxy_model.setFilterCaseSensitivity(QtCore.Qt.CaseInsensitive)
         self.ui.apps_list.setModel(self.proxy_model)
 
+        self.apps_model.checked_apps_filter_changed.connect(self.update_apps_action_buttons_state)
+
         self.ui.search_line.textChanged.connect(self.proxy_model.setFilterFixedString)
         self.ui.all_apps.clicked.connect(lambda: self.proxy_model.set_filter_mode("all"))
         self.ui.system_apps.clicked.connect(lambda: self.proxy_model.set_filter_mode("system"))
@@ -72,13 +74,10 @@ class MainWindow(QMainWindow):
         # Кнопки страницы прогресса
         self.ui.back_to_apps_page_button.clicked.connect(self.back_to_apps_page)
 
-        # Объединение кнопок страницы приложений в один список для удобства
-        self.page_apps_buttons = [
+        # Объединение кнопок в один список для удобства
+        self.always_on_device_connected_buttons = [
             self.ui.ram_button,
             self.ui.install_apk_button,
-            self.ui.delete_apps_button,
-            self.ui.off_apps_button,
-            self.ui.on_apps_button,
             self.ui.mirror_screen_button,
             self.ui.all_apps,
             self.ui.system_apps,
@@ -88,8 +87,9 @@ class MainWindow(QMainWindow):
         ]
 
         # Кнопки изначально выключены
-        for button in self.page_apps_buttons: 
+        for button in self.always_on_device_connected_buttons: 
             button.setEnabled(False)
+        self.update_apps_action_buttons_state(None)
 
     def device_status_changed_gui(self, device_connect_status: bool):
         if device_connect_status:
@@ -97,7 +97,7 @@ class MainWindow(QMainWindow):
         else:
             self.apps_model.set_apps([])
             self.ui.ram_button.setText("")
-        for button in self.page_apps_buttons:
+        for button in self.always_on_device_connected_buttons:
             button.setEnabled(device_connect_status)
 
     def bridge_check_gui(self, installed: bool):
@@ -139,6 +139,30 @@ class MainWindow(QMainWindow):
             if app["is_checked"] == True:
                 checked_packages.append(app["package"])
         return checked_packages
+
+    def update_apps_action_buttons_state(self, checked_filter):
+        if checked_filter == None:
+            self.ui.delete_apps_button.setEnabled(False)
+            self.ui.off_apps_button.setEnabled(False)
+            self.ui.on_apps_button.setEnabled(False)
+            return
+
+        is_system, is_disabled = checked_filter
+
+        if is_system == True and is_disabled == False:
+            self.ui.delete_apps_button.setEnabled(False)
+            self.ui.off_apps_button.setEnabled(True)
+            self.ui.on_apps_button.setEnabled(False)
+
+        if is_system == True and is_disabled == True:
+            self.ui.delete_apps_button.setEnabled(False)
+            self.ui.off_apps_button.setEnabled(False)
+            self.ui.on_apps_button.setEnabled(True)
+
+        if is_system == False:
+            self.ui.delete_apps_button.setEnabled(True)
+            self.ui.off_apps_button.setEnabled(False)
+            self.ui.on_apps_button.setEnabled(False)
 
     def ram_button_text_gui(self, button_text: str):
         self.ui.ram_button.setText(button_text)
