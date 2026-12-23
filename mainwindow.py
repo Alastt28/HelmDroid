@@ -9,6 +9,8 @@ from appsproxymodel import AppsProxyModel
 
 class MainWindow(QMainWindow):
 
+    check_device = QtCore.Signal()
+    ram_button_text = QtCore.Signal()
     check_bridge = QtCore.Signal()
     load_apps_list = QtCore.Signal()
     install_bridge = QtCore.Signal()
@@ -36,6 +38,8 @@ class MainWindow(QMainWindow):
         self.worker.end_apk_install.connect(self.end_install_apk_gui)
 
         # Сигналы в воркер
+        self.check_device.connect(self.worker.check_device)
+        self.ram_button_text.connect(self.worker.ram_button_text)
         self.check_bridge.connect(self.worker.check_bridge)
         self.load_apps_list.connect(self.worker.load_apps_list)
         self.install_bridge.connect(self.worker.install_bridge)
@@ -58,10 +62,10 @@ class MainWindow(QMainWindow):
         self.ui.all_apps.setChecked(True)
         self.ui.apps_list.setIconSize(QtCore.QSize(48, 48)) # 48 - размер иконок из моста
 
+        self.worker_is_busy = False
         self.timer = QtCore.QTimer(self)
+        self.timer.timeout.connect(self.timer_tick)
         self.timer.start(500)
-        self.timer.timeout.connect(self.worker.ram_button_text)
-        self.timer.timeout.connect(self.worker.check_device)
 
         # Кнопки страницы приложений
         self.ui.ram_button.clicked.connect(self.ram_window_gui)
@@ -91,6 +95,12 @@ class MainWindow(QMainWindow):
             button.setEnabled(False)
         self.update_apps_action_buttons_state(None)
 
+    def timer_tick(self):
+        if self.worker_is_busy:
+            return
+        self.check_device.emit()
+        self.ram_button_text.emit()
+
     def device_status_changed_gui(self, device_connect_status: bool):
         if device_connect_status:
             self.check_bridge.emit()
@@ -103,6 +113,7 @@ class MainWindow(QMainWindow):
     def bridge_check_gui(self, installed: bool):
         if installed:
             self.apps_model.set_apps([])
+            self.worker_is_busy = True
             self.load_apps_list.emit()
         else:
             reply = QMessageBox.question(
@@ -116,10 +127,12 @@ class MainWindow(QMainWindow):
                 self.install_bridge.emit()
             else:
                 self.apps_model.set_apps([])
+                self.worker_is_busy = True
                 self.absolute_solver.emit()
 
     def bridge_install_gui(self, installed: bool):
         if installed:
+            self.worker_is_busy = True
             self.load_apps_list.emit()
         else:
             QMessageBox.critical(
@@ -127,10 +140,12 @@ class MainWindow(QMainWindow):
                 "Ошибка установки",
                 "Не удалось установить HelmBridge на устройство.\nСписок будет загружен без иконок и названий."
             )
+            self.worker_is_busy = True
             self.absolute_solver.emit()       
 
 
     def load_apps_list_gui(self, apps_data: list):
+        self.worker_is_busy = False
         self.apps_model.set_apps(apps_data)
 
     def get_checked_packages(self):
@@ -184,6 +199,7 @@ class MainWindow(QMainWindow):
         "Выбор приложений", "", ".apk (*.apk)"
         )[0]
         if apk_list:
+            self.worker_is_busy = True
             self.apps_model.set_apps([])
             self.ui.installed_apk.clear()
             self.ui.install_failed_apk.clear()
@@ -199,10 +215,12 @@ class MainWindow(QMainWindow):
         self.ui.install_apk_progressbar.setValue(len(installed) + len(install_failed))
 
     def end_install_apk_gui(self):
+        self.worker_is_busy = False
         self.ui.back_to_apps_page_button.setVisible(True)
         self.ui.install_apk_progressbar.setVisible(False)
 
     def back_to_apps_page(self):
+        self.worker_is_busy = True
         self.load_apps_list.emit()
         self.ui.stackedWidget.setCurrentWidget(self.ui.apps_page)
         
