@@ -85,3 +85,6 @@ CMakeLists.txt.user*
 .uic/
 /build*/
 /.qtcreator/
+.vscode/
+cache/
+compile_commands.json
