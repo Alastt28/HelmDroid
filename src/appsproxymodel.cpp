@@ -13,6 +13,10 @@ void AppsProxyModel::set_filter_mode(const QString &mode) {
 }
 
 bool AppsProxyModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const {
+    if (!QSortFilterProxyModel::filterAcceptsRow(source_row, source_parent)) {
+        return false;
+    }
+    
     if (filter_mode == "all") {
         return true;
     }
