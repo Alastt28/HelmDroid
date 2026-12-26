@@ -33,3 +33,8 @@ target_link_libraries(HelmDroid PRIVATE
     Qt6::Gui
     Qt6::Widgets
 )
+
+set_target_properties(HelmDroid PROPERTIES
+    MACOSX_BUNDLE TRUE
+    WIN32_EXECUTABLE TRUE
+)
