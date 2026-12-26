@@ -5,6 +5,10 @@ on:
     branches: [ master ]
   workflow_dispatch:
 
+permissions:
+  actions: write
+  contents: read
+
 jobs:
   build-bridge:
     runs-on: ubuntu-26.04
@@ -146,3 +150,22 @@ jobs:
         with:
           name: HelmDroid-macos
           path: HelmDroid-macos/
+
+  cleanup-artifacts:
+    needs: [ build-bridge, build-ubuntu-deb, build-windows, build-macos ]
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Удаление старых артефактов
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CURRENT_RUN_ID: ${{ github.run_id }}
+        run: |
+          gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" \
+            --jq ".artifacts[] | select(.workflow_run.id != $CURRENT_RUN_ID) | .id" | \
+          while read -r id; do
+            if [ -n "$id" ]; then
+              echo "Deleting artifact ID: $id"
+              gh api -X DELETE "repos/$REPO/actions/artifacts/$id"
+            fi
+          done
