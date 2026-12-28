@@ -200,42 +200,26 @@ void BinaryWorker::load_apps_list() {
             throw std::runtime_error("adb pull failed");
         }
 
-        mz_zip_archive zip_archive;
-        memset(&zip_archive, 0, sizeof(zip_archive));
-
-        if (!mz_zip_reader_init_file(&zip_archive, local_zip.toUtf8().constData(), 0)) {
-            qDebug() << "[BinaryWorker] Failed to open zip:" << local_zip
-                     << "error:" << mz_zip_get_error_string(mz_zip_get_last_error(&zip_archive));
+        mz_zip_archive bridge_zip = {};
+        if (!mz_zip_reader_init_file(&bridge_zip, local_zip.toUtf8().constData(), 0)) {
             throw std::runtime_error("miniz init failed");
         }
 
-        int file_count = static_cast<int>(mz_zip_reader_get_num_files(&zip_archive));
-        for (int i = 0; i < file_count; ++i) {
-            mz_zip_archive_file_stat file_stat;
-            if (!mz_zip_reader_file_stat(&zip_archive, i, &file_stat)) {
-                qDebug() << "[BinaryWorker] Failed to read zip entry" << i;
-                continue;
-            }
+        local_dir.mkpath("icons");
+        int bridge_files_count = mz_zip_reader_get_num_files(&bridge_zip);
 
-            QString entry_name = QString::fromUtf8(file_stat.m_filename);
-            QString out_path = local_dir.filePath(entry_name);
+        for (int file_index = 0; file_index < bridge_files_count; ++file_index) {
+            mz_zip_archive_file_stat file_info;
+            mz_zip_reader_file_stat(&bridge_zip, file_index, &file_info);
 
-            if (mz_zip_reader_is_file_a_directory(&zip_archive, i)) {
-                QDir().mkpath(out_path);
-                continue;
-            }
+            QString out_path = local_dir.filePath(QString::fromUtf8(file_info.m_filename));
 
-            QDir().mkpath(QFileInfo(out_path).path());
-
-            if (!mz_zip_reader_extract_to_file(&zip_archive, i, out_path.toUtf8().constData(), 0)) {
-                qDebug() << "[BinaryWorker] Failed to extract:" << entry_name
-                         << "error:" << mz_zip_get_error_string(mz_zip_get_last_error(&zip_archive));
-                mz_zip_reader_end(&zip_archive);
+            if (!mz_zip_reader_extract_to_file(&bridge_zip, file_index, out_path.toUtf8().constData(), 0)) {
+                mz_zip_reader_end(&bridge_zip);
                 throw std::runtime_error("miniz extract failed");
             }
         }
-
-        mz_zip_reader_end(&zip_archive);
+        mz_zip_reader_end(&bridge_zip);
 
         if (QFile::exists(local_zip)) {
             QFile::remove(local_zip);

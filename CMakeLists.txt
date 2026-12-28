@@ -22,11 +22,9 @@ qt_add_executable(HelmDroid
     src/appsproxymodel.h
     src/appinfo.h
     src/form.ui
-    miniz/miniz.c
-    miniz/miniz.h
 )
 
-target_include_directories(HelmDroid PRIVATE src miniz)
+target_include_directories(HelmDroid PRIVATE src)
 
 target_link_libraries(HelmDroid PRIVATE
     Qt6::Core
@@ -38,3 +36,19 @@ set_target_properties(HelmDroid PROPERTIES
     MACOSX_BUNDLE TRUE
     WIN32_EXECUTABLE TRUE
 )
+
+option(USE_SYSTEM_MINIZ "Use system miniz library instead of vendored sources" OFF)
+
+if(USE_SYSTEM_MINIZ)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(MINIZ REQUIRED IMPORTED_TARGET miniz)
+    target_link_libraries(HelmDroid PRIVATE PkgConfig::MINIZ)
+else()
+    target_sources(HelmDroid PRIVATE
+        miniz/miniz.c
+        miniz/miniz.h
+    )
+    target_include_directories(HelmDroid PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/miniz
+    )
+endif()
